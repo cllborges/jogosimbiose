@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eco-Sinergia: O Hack da Simbiose (Modo Difícil)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0a0a0a;
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+
+        .bento-card {
+            background: rgba(23, 23, 23, 0.8);
+            border: 1px solid rgba(63, 63, 70, 0.5);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .bento-card:hover {
+            border-color: #ef4444; /* Vermelho no hover para indicar perigo/dificuldade */
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -15px rgba(239, 68, 68, 0.3);
+        }
+
+        .progress-bar {
+            transition: width 0.1s linear;
+        }
+
+        .pulse-green {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+        }
+
+        .waste-glow {
+            animation: glow-red 0.8s infinite alternate; /* Mais rápido para gerar urgência */
+        }
+
+        @keyframes glow-red {
+            from { filter: drop-shadow(0 0 2px #ef4444); }
+            to { filter: drop-shadow(0 0 12px #ef4444); }
+        }
+
+        .success-particle {
+            position: absolute;
+            pointer-events: none;
+            animation: fly 0.8s ease-out forwards;
+        }
+
+        @keyframes fly {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tw-translate-x), var(--tw-translate-y)) scale(0); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Cabeçalho / Painel de Controlo -->
+    <header class="max-w-6xl mx-auto mb-8">
+        <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+            <div>
+                <h1 class="text-3xl font-800 tracking-tighter text-white flex items-center gap-2">
+                    <i data-lucide="factory" class="text-red-500"></i> ECO-SINERGIA <span class="text-xs bg-red-600 px-2 py-1 rounded text-white uppercase tracking-widest">Hard Mode</span>
+                </h1>
+                <p class="text-zinc-500 text-sm">Aula 1: Sobrevivência Industrial e Eficiência Extrema</p>
+            </div>
+            
+            <div class="flex gap-4">
+                <div class="bento-card p-4 rounded-2xl flex flex-col items-center min-w-[120px]">
+                    <span class="text-zinc-500 text-xs uppercase font-bold text-center">Saldo Disponível</span>
+                    <span id="balance" class="text-xl font-mono text-yellow-500">R$ 2.500</span>
+                </div>
+                <div class="bento-card p-4 rounded-2xl border-red-500/30 flex flex-col items-center min-w-[150px] pulse-green">
+                    <span class="text-red-500 text-xs uppercase font-bold text-center">Bónus Acumulado</span>
+                    <span id="bonus" class="text-xl font-mono text-green-400">R$ 0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Barra de Eficiência (Dopamina vs Stress) -->
+        <div class="mt-6 w-full bg-zinc-900 h-3 rounded-full overflow-hidden border border-zinc-800">
+            <div id="efficiency-fill" class="h-full bg-gradient-to-r from-red-600 via-orange-500 to-green-500 transition-all duration-500" style="width: 5%;"></div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Fábrica 1: Madeireira -->
+        <div id="factory-a" class="bento-card p-6 rounded-3xl relative overflow-hidden">
+            <div class="flex justify-between items-start mb-4">
+                <div class="p-3 bg-zinc-800 rounded-xl"><i data-lucide="tree-pine" class="text-orange-400"></i></div>
+                <span class="text-[10px] bg-orange-400/10 text-orange-400 px-2 py-1 rounded-full border border-orange-400/20 font-bold uppercase font-mono">Unidade 01</span>
+            </div>
+            <h3 class="text-lg font-bold mb-1">Serração de Madeira</h3>
+            <p class="text-zinc-500 text-[10px] mb-6 font-mono leading-tight text-center">Custo Alto: Requer Precisão</p>
+            
+            <div class="space-y-4">
+                <button onclick="buyMaterial('A')" class="w-full bg-white text-black font-bold py-3 rounded-xl hover:bg-zinc-200 transition active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="shopping-cart" size="18"></i> Comprar (R$ 600)
+                </button>
+                
+                <div class="relative pt-2">
+                    <div class="flex justify-between text-[10px] mb-1 uppercase font-bold text-zinc-500 font-mono">
+                        <span>Processando</span>
+                        <span id="progress-text-a">0%</span>
+                    </div>
+                    <div class="w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
+                        <div id="progress-a" class="h-full bg-orange-400 progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Waste Slot -->
+                <div id="waste-a" class="hidden mt-4 p-4 border-2 border-dashed border-red-500 rounded-xl flex items-center justify-between bg-red-500/10 animate-pulse">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="alert-triangle" class="text-red-500 waste-glow"></i>
+                        <span class="text-[10px] font-bold text-red-500 font-mono">RESÍDUO CRÍTICO</span>
+                    </div>
+                    <button onclick="startSymbiosis('serragem')" class="text-[9px] bg-red-600 text-white px-2 py-1.5 rounded-lg font-bold hover:bg-red-700 transition uppercase">Simbiose Agora!</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fábrica 2: Papel & Celulose -->
+        <div id="factory-b" class="bento-card p-6 rounded-3xl relative overflow-hidden">
+            <div class="flex justify-between items-start mb-4">
+                <div class="p-3 bg-zinc-800 rounded-xl"><i data-lucide="scroll" class="text-blue-400"></i></div>
+                <span class="text-[10px] bg-blue-400/10 text-blue-400 px-2 py-1 rounded-full border border-blue-400/20 font-bold uppercase font-mono">Unidade 02</span>
+            </div>
+            <h3 class="text-lg font-bold mb-1">Fábrica de Celulose</h3>
+            <p class="text-zinc-500 text-[10px] mb-6 font-mono leading-tight text-center">Insumo Virgem: Preço Proibitivo</p>
+            
+            <div class="space-y-4">
+                <div id="drop-zone-b" class="border-2 border-dashed border-zinc-700 p-4 rounded-xl text-center transition-all bg-zinc-900/50">
+                    <p id="b-input-status" class="text-zinc-600 text-[10px] font-bold uppercase">Entrada Vazia</p>
+                    <button id="buy-b" onclick="buyMaterial('B')" class="mt-2 w-full text-[10px] border border-red-700/50 py-2 rounded-lg hover:bg-red-950 text-red-400 transition">Comprar Virgem (R$ 1.100)</button>
+                </div>
+
+                <div class="relative pt-2">
+                    <div class="w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
+                        <div id="progress-b" class="h-full bg-blue-400 progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div id="waste-b" class="hidden mt-4 p-4 border-2 border-dashed border-red-500 rounded-xl flex items-center justify-between bg-red-500/10">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="droplets" class="text-red-500 waste-glow"></i>
+                        <span class="text-[10px] font-bold text-red-500 font-mono">LODO QUÍMICO</span>
+                    </div>
+                    <button onclick="startSymbiosis('lodo')" class="text-[9px] bg-red-600 text-white px-2 py-1.5 rounded-lg font-bold hover:bg-red-700 transition uppercase">Evacuar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fábrica 3: Bio-Energia -->
+        <div id="factory-c" class="bento-card p-6 rounded-3xl relative overflow-hidden border-yellow-500/20">
+            <div class="flex justify-between items-start mb-4">
+                <div class="p-3 bg-zinc-800 rounded-xl"><i data-lucide="zap" class="text-yellow-400"></i></div>
+                <span class="text-[10px] bg-yellow-400/10 text-yellow-400 px-2 py-1 rounded-full border border-yellow-400/20 font-bold uppercase font-mono">Unidade 03</span>
+            </div>
+            <h3 class="text-lg font-bold mb-1">Conversora Térmica</h3>
+            <p class="text-zinc-500 text-[10px] mb-6 font-mono leading-tight text-center">Apenas Resíduos: Zero Custo Compra</p>
+            
+            <div class="space-y-4">
+                <div id="drop-zone-c" class="border-2 border-dashed border-zinc-700 p-8 rounded-xl text-center flex flex-col items-center justify-center gap-2 group transition-all">
+                    <i data-lucide="radiation" class="text-zinc-700 group-hover:text-yellow-500 transition animate-spin-slow"></i>
+                    <p id="c-input-status" class="text-zinc-500 text-[9px] font-bold uppercase">Inserir Combustível</p>
+                </div>
+                
+                <div class="relative pt-2">
+                    <div class="w-full bg-zinc-800 h-2 rounded-full overflow-hidden">
+                        <div id="progress-c" class="h-full bg-yellow-400 progress-bar" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de Sprint de Finanças (Métrica de Sobrevivência) -->
+    <div id="sprint-modal" class="fixed inset-0 bg-black/95 backdrop-blur-xl flex items-center justify-center z-50 hidden">
+        <div class="bg-zinc-900 border border-red-500/50 p-8 rounded-3xl max-w-sm w-full shadow-2xl">
+            <h2 class="text-2xl font-bold mb-2 flex items-center gap-2 text-white">
+                <i data-lucide="shield-check" class="text-green-500"></i> Relatório de Eficiência
+            </h2>
+            <p class="text-zinc-400 text-sm mb-6 font-mono">Dados consolidados da operação simbiótica:</p>
+            
+            <div class="space-y-3 mb-8">
+                <div class="flex justify-between text-sm font-mono">
+                    <span class="text-zinc-500 italic">Custos Evitados</span>
+                    <span class="text-green-400 font-bold">+R$ <span id="saved-purchase">0</span></span>
+                </div>
+                <div class="flex justify-between text-sm font-mono border-b border-zinc-800 pb-2">
+                    <span class="text-zinc-500 italic">Multas Canceladas</span>
+                    <span class="text-green-400 font-bold">+R$ <span id="saved-tax">0</span></span>
+                </div>
+                <div class="flex justify-between font-bold text-xl pt-2">
+                    <span class="text-white uppercase tracking-tighter">Bónus Líquido</span>
+                    <span class="text-green-500 font-mono">R$ <span id="total-sprint">0</span></span>
+                </div>
+            </div>
+            
+            <button onclick="closeModal()" class="w-full bg-green-600 text-white font-bold py-4 rounded-xl hover:bg-green-500 transition shadow-[0_0_20px_rgba(34,197,94,0.4)]">VALIDAR RENDIMENTOS</button>
+        </div>
+    </div>
+
+    <!-- Overlay de Introdução -->
+    <div id="intro" class="fixed bottom-8 left-1/2 -translate-x-1/2 bento-card px-6 py-4 rounded-2xl flex items-center gap-4 border-red-500 shadow-2xl z-40 animate-bounce">
+        <div class="p-2 bg-red-600 rounded-lg text-white"><i data-lucide="skull" size="20"></i></div>
+        <p class="text-xs font-bold uppercase tracking-tight">Modo Difícil Ativo: Resíduos expiram em 5 segundos!</p>
+    </div>
+
+    <script>
+        // Configuração de Dificuldade
+        const CONFIG = {
+            initialBalance: 2500,
+            wasteTimer: 5000, // 5 segundos para agir (Hard)
+            penaltyCost: 500, // Multa pesada
+            factoryA: { cost: 600, profit: 900 },
+            factoryB: { cost: 1100, profit: 1600 },
+            factoryC: { profit: 1800 }
+        };
+
+        let state = {
+            balance: CONFIG.initialBalance,
+            bonus: 0,
+            efficiency: 5,
+            activeSymbiosis: null,
+            stats: { savedPurchase: 0, savedTax: 0 }
+        };
+
+        const factories = {
+            A: { active: false, progress: 0, hasWaste: false },
+            B: { active: false, progress: 0, hasWaste: false, hasMaterial: false },
+            C: { active: false, progress: 0, hasMaterial: false }
+        };
+
+        lucide.createIcons();
+
+        function updateUI() {
+            document.getElementById('balance').innerText = `R$ ${state.balance.toLocaleString('pt-BR')}`;
+            document.getElementById('bonus').innerText = `R$ ${state.bonus.toLocaleString('pt-BR')}`;
+            document.getElementById('efficiency-fill').style.width = `${state.efficiency}%`;
+            
+            if (state.balance < 500) {
+                document.getElementById('balance').classList.add('text-red-500', 'animate-pulse');
+            } else {
+                document.getElementById('balance').classList.remove('text-red-500', 'animate-pulse');
+            }
+        }
+
+        function buyMaterial(factoryId) {
+            const cost = factoryId === 'A' ? CONFIG.factoryA.cost : CONFIG.factoryB.cost;
+            if (state.balance < cost) return showMsg("FALÊNCIA IMINENTE: SEM SALDO!", 'red');
+
+            state.balance -= cost;
+            updateUI();
+            startProduction(factoryId);
+            
+            document.getElementById('intro').classList.add('hidden');
+        }
+
+        function startProduction(id) {
+            if (factories[id].active) return;
+            factories[id].active = true;
+            
+            // Velocidade de processamento ligeiramente acelerada
+            let interval = setInterval(() => {
+                factories[id].progress += 2.5; 
+                document.getElementById(`progress-${id.toLowerCase()}`).style.width = `${factories[id].progress}%`;
+                
+                if (factories[id].progress >= 100) {
+                    clearInterval(interval);
+                    finishProduction(id);
+                }
+            }, 40);
+        }
+
+        function finishProduction(id) {
+            factories[id].active = false;
+            factories[id].progress = 0;
+            document.getElementById(`progress-${id.toLowerCase()}`).style.width = `0%`;
+            
+            const profit = id === 'A' ? CONFIG.factoryA.profit : (id === 'B' ? CONFIG.factoryB.profit : CONFIG.factoryC.profit);
+            state.balance += profit;
+            state.efficiency = Math.min(100, state.efficiency + 1); // Eficiência sobe mais devagar
+
+            if (id !== 'C') {
+                factories[id].hasWaste = true;
+                const wasteEl = document.getElementById(`waste-${id.toLowerCase()}`);
+                wasteEl.classList.remove('hidden');
+                
+                // Penalidade Hard: 5 segundos apenas
+                setTimeout(() => {
+                    if (factories[id].hasWaste) {
+                        factories[id].hasWaste = false;
+                        wasteEl.classList.add('hidden');
+                        state.balance -= CONFIG.penaltyCost;
+                        state.efficiency = Math.max(0, state.efficiency - 10);
+                        showMsg(`MULTA AMBIENTAL: -R$ ${CONFIG.penaltyCost}`, 'red');
+                        updateUI();
+                    }
+                }, CONFIG.wasteTimer);
+            }
+
+            updateUI();
+            createParticles(document.getElementById(`factory-${id.toLowerCase()}`));
+        }
+
+        function startSymbiosis(type) {
+            state.activeSymbiosis = type;
+            showMsg(`ALVO DE SIMBIOSE REQUERIDO!`, 'blue');
+            
+            if (type === 'serragem') {
+                const zoneB = document.getElementById('drop-zone-b');
+                zoneB.classList.add('border-green-500', 'bg-green-500/10', 'pulse-green');
+                zoneB.onclick = () => completeSymbiosis('B');
+            }
+            const zoneC = document.getElementById('drop-zone-c');
+            zoneC.classList.add('border-green-500', 'bg-green-500/10', 'pulse-green');
+            zoneC.onclick = () => completeSymbiosis('C');
+        }
+
+        function completeSymbiosis(targetId) {
+            if (!state.activeSymbiosis) return;
+
+            const purchaseSaved = targetId === 'B' ? CONFIG.factoryB.cost : 0;
+            const taxSaved = CONFIG.penaltyCost;
+            const totalEarned = purchaseSaved + taxSaved;
+
+            state.stats.savedPurchase += purchaseSaved;
+            state.stats.savedTax += taxSaved;
+            state.bonus += totalEarned;
+            state.efficiency = Math.min(100, state.efficiency + 8);
+
+            if (state.activeSymbiosis === 'serragem') {
+                document.getElementById('waste-a').classList.add('hidden');
+                factories.A.hasWaste = false;
+            } else {
+                document.getElementById('waste-b').classList.add('hidden');
+                factories.B.hasWaste = false;
+            }
+
+            startProduction(targetId);
+            state.activeSymbiosis = null;
+            
+            ['b', 'c'].forEach(id => {
+                const el = document.getElementById(`drop-zone-${id}`);
+                el.classList.remove('border-green-500', 'bg-green-500/10', 'pulse-green');
+                el.onclick = null;
+            });
+
+            updateUI();
+            if (Math.random() > 0.6) showSprintModal();
+        }
+
+        function showSprintModal() {
+            document.getElementById('saved-purchase').innerText = state.stats.savedPurchase;
+            document.getElementById('saved-tax').innerText = state.stats.savedTax;
+            document.getElementById('total-sprint').innerText = state.stats.savedPurchase + state.stats.savedTax;
+            document.getElementById('sprint-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('sprint-modal').classList.add('hidden');
+            state.stats = { savedPurchase: 0, savedTax: 0 };
+        }
+
+        function showMsg(txt, color = 'red') {
+            const toast = document.createElement('div');
+            const colorClass = color === 'red' ? 'bg-red-600' : 'bg-blue-600';
+            toast.className = `fixed top-24 left-1/2 -translate-x-1/2 px-6 py-3 rounded-full font-bold text-white z-[100] shadow-2xl ${colorClass}`;
+            toast.innerText = txt;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 2500);
+        }
+
+        function createParticles(parent) {
+            for (let i = 0; i < 15; i++) {
+                const p = document.createElement('div');
+                p.className = 'success-particle bg-green-400 w-1.5 h-1.5 rounded-sm';
+                p.style.setProperty('--tw-translate-x', `${(Math.random() - 0.5) * 250}px`);
+                p.style.setProperty('--tw-translate-y', `${(Math.random() - 0.5) * 250}px`);
+                p.style.left = '50%';
+                p.style.top = '50%';
+                parent.appendChild(p);
+                setTimeout(() => p.remove(), 800);
+            }
+        }
+
+        updateUI();
+    </script>
+</body>
+</html>
